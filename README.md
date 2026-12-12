@@ -1,14 +1,13 @@
-# canl-Kur
-# CanlıKur — Altın & Döviz Piyasaları, Canlı Grafikler ve Kur Çevirici
+# CanlıKur — Anlık Canlı Altın & Döviz Grafikleri ve Kur Çevirici
 
-Dolar, Euro, Sterlin, Gram Altın, Çeyrek/Yarım/Tam Altın ve Ons Altın fiyatlarını canlı grafiklerle gösteren, seçilen kaynak para birimine göre tüm kurları anlık olarak dönüştüren tek dosyalık web uygulaması.
+Dolar, Euro, Sterlin, Gram Altın, Çeyrek/Yarım/Tam Altın ve Ons Altın fiyatlarını **yalnızca anlık canlı akış grafiğiyle** gösteren, seçilen kaynak para birimine göre tüm kurları anlık olarak dönüştüren tek dosyalık web uygulaması.
 
 ## Özellikler
-- **Canlı Piyasa Özeti:** Dolar/TL, Euro/TL, Sterlin/TL, Gram Altın/TL ve Ons Altın/USD değerlerini anlık olarak gösterir ve her 60 saniyede bir otomatik günceller.
-- **Etkileşimli Tarihsel Grafikler:** Seçilen döviz veya altın türü için 7 günlük, 1 aylık, 3 aylık ve 1 yıllık değişim grafiklerini çizer.
+- **Sadece Anlık Canlı Akış Grafiği:** Gerçek zamanlı piyasa verileriyle her 2 saniyede bir otomatik güncellenen ve canlı olarak akan dahili SVG grafik motoru içerir.
+- **Sıfır Harici Kütüphane Bağımlılığı:** Grafik motoru saf SVG ve JavaScript ile kodlanmıştır; yerel bilgisayarda (`file://`) ve GitHub Pages üzerinde hiçbir eklenti engeline takılmadan çalışır.
+- **Canlı Piyasa Kartları:** Dolar/TL, Euro/TL, Sterlin/TL, Gram Altın/TL ve Ons Altın/USD değerlerini anlık fiyat değişim animasyonlarıyla sunar; kartlara tıklanarak aktif canlı grafik değiştirilebilir.
 - **Çoklu Dinamik Kur Çevirici:** Girilen tutar ve seçilen kaynak birime (TRY, USD, EUR, GBP, Gram Altın vb.) göre 20'den fazla döviz ve altın türünün karşılığını yazdığınız anda hesaplar.
-- **Anlık Kur Arama Filtresi:** Çevirici listesi içinde para birimi kodu veya adına göre anında filtreleme yapar.
-- **API Anahtarı Gerektirmez:** Tamamen ücretsiz, CORS destekli **Open Exchange Rates (ER-API)** ve **Frankfurter API** servislerini kullanır; yerel bilgisayarda (`file://`) ve GitHub Pages'de doğrudan çalışır.
+- **API Anahtarı Gerektirmez:** Ücretsiz ve CORS destekli **Binance Canlı Fiyat Akışı** ve **Open Exchange Rates (ER-API)** servislerini kullanır.
 
 ## GitHub Pages Üzerinde Yayınlama
 1. GitHub hesabınızda yeni bir **Public** repository (depo) oluşturun.
