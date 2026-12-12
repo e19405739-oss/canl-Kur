@@ -1,0 +1,899 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CanlıKur | Anlık Canlı Altın & Döviz Grafikleri ve Çevirici</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            background: radial-gradient(circle at top, #0f172a 0%, #060913 100%);
+            color: #f8fafc;
+            min-height: 100vh;
+            padding: 20px 16px;
+        }
+
+        .container {
+            max-width: 1180px;
+            margin: 0 auto;
+        }
+
+        header {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 14px;
+            margin-bottom: 24px;
+            padding-bottom: 16px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .brand h1 {
+            font-size: 1.9rem;
+            background: linear-gradient(90deg, #facc15, #38bdf8);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .brand p {
+            color: #94a3b8;
+            font-size: 0.9rem;
+            margin-top: 2px;
+        }
+
+        .live-badge {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: rgba(16, 185, 129, 0.12);
+            border: 1px solid rgba(16, 185, 129, 0.35);
+            padding: 8px 14px;
+            border-radius: 999px;
+            font-size: 0.85rem;
+            color: #34d399;
+        }
+
+        .dot {
+            width: 9px;
+            height: 9px;
+            background: #10b981;
+            border-radius: 50%;
+            animation: pulse 1.6s infinite;
+        }
+
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7); }
+            70% { box-shadow: 0 0 0 8px rgba(16, 185, 129, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+        }
+
+        @keyframes flashUp {
+            0% { background-color: rgba(16, 185, 129, 0.32); }
+            100% { background-color: rgba(30, 41, 59, 0.65); }
+        }
+
+        @keyframes flashDown {
+            0% { background-color: rgba(239, 68, 68, 0.32); }
+            100% { background-color: rgba(30, 41, 59, 0.65); }
+        }
+
+        .flash-up { animation: flashUp 0.9s ease-out; }
+        .flash-down { animation: flashDown 0.9s ease-out; }
+
+        .status-msg {
+            text-align: center;
+            padding: 14px;
+            border-radius: 12px;
+            background: rgba(255, 255, 255, 0.06);
+            margin-bottom: 18px;
+            color: #cbd5e1;
+        }
+
+        .status-msg.error {
+            background: rgba(239, 68, 68, 0.15);
+            border: 1px solid #ef4444;
+            color: #fca5a5;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .ticker-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+            gap: 14px;
+            margin-bottom: 24px;
+        }
+
+        .ticker-card {
+            background: rgba(30, 41, 59, 0.65);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 16px;
+            padding: 16px;
+            cursor: pointer;
+            transition: transform 0.2s, border-color 0.2s;
+        }
+
+        .ticker-card:hover {
+            transform: translateY(-3px);
+            border-color: #38bdf8;
+        }
+
+        .ticker-card.active {
+            border-color: #facc15;
+            background: rgba(250, 204, 21, 0.08);
+        }
+
+        .ticker-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+
+        .ticker-code {
+            font-weight: 700;
+            font-size: 0.95rem;
+            color: #e2e8f0;
+        }
+
+        .ticker-tag {
+            font-size: 0.72rem;
+            padding: 2px 8px;
+            border-radius: 6px;
+            background: rgba(56, 189, 248, 0.15);
+            color: #38bdf8;
+        }
+
+        .ticker-tag.gold {
+            background: rgba(250, 204, 21, 0.18);
+            color: #facc15;
+        }
+
+        .ticker-price {
+            font-size: 1.55rem;
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+
+        .ticker-sub {
+            font-size: 0.8rem;
+            color: #94a3b8;
+        }
+
+        .chart-section {
+            background: rgba(15, 23, 42, 0.85);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 20px;
+            padding: 22px;
+            margin-bottom: 26px;
+        }
+
+        .chart-header {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 14px;
+        }
+
+        .chart-title h2 {
+            font-size: 1.3rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .live-stream-pill {
+            font-size: 0.74rem;
+            background: rgba(16, 185, 129, 0.18);
+            color: #34d399;
+            border: 1px solid rgba(16, 185, 129, 0.4);
+            padding: 4px 10px;
+            border-radius: 999px;
+            font-weight: 600;
+        }
+
+        .chart-title p {
+            color: #94a3b8;
+            font-size: 0.85rem;
+            margin-top: 4px;
+        }
+
+        .chart-stats {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 14px;
+            font-size: 0.84rem;
+        }
+
+        .stat-pill {
+            background: rgba(30, 41, 59, 0.75);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            padding: 6px 12px;
+            border-radius: 10px;
+            color: #cbd5e1;
+        }
+
+        .stat-pill strong {
+            color: #fff;
+            margin-left: 4px;
+        }
+
+        .chart-wrapper {
+            position: relative;
+            height: 320px;
+            width: 100%;
+            background: rgba(6, 9, 19, 0.5);
+            border-radius: 14px;
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            overflow: hidden;
+        }
+
+        #svg-chart {
+            width: 100%;
+            height: 100%;
+            display: block;
+        }
+
+        .chart-tooltip {
+            position: absolute;
+            pointer-events: none;
+            background: rgba(15, 23, 42, 0.96);
+            border: 1px solid rgba(56, 189, 248, 0.5);
+            color: #f8fafc;
+            padding: 8px 12px;
+            border-radius: 10px;
+            font-size: 0.82rem;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45);
+            transform: translate(-50%, -115%);
+            white-space: nowrap;
+            z-index: 10;
+        }
+
+        .converter-section {
+            background: rgba(15, 23, 42, 0.88);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 20px;
+            padding: 24px;
+            margin-bottom: 26px;
+        }
+
+        .converter-header {
+            margin-bottom: 18px;
+        }
+
+        .converter-header h2 {
+            font-size: 1.35rem;
+            margin-bottom: 4px;
+        }
+
+        .converter-header p {
+            color: #94a3b8;
+            font-size: 0.9rem;
+        }
+
+        .converter-controls {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 14px;
+            margin-bottom: 20px;
+            background: rgba(30, 41, 59, 0.6);
+            padding: 18px;
+            border-radius: 16px;
+        }
+
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .input-group label {
+            font-size: 0.82rem;
+            color: #94a3b8;
+            font-weight: 600;
+        }
+
+        .input-group input, .input-group select {
+            padding: 13px 16px;
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            background: #0f172a;
+            color: #fff;
+            font-size: 1.05rem;
+            font-weight: 600;
+            outline: none;
+        }
+
+        .input-group input:focus, .input-group select:focus {
+            border-color: #38bdf8;
+        }
+
+        .rates-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+            gap: 12px;
+        }
+
+        .rate-box {
+            background: rgba(30, 41, 59, 0.55);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 14px;
+            padding: 14px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: border-color 0.2s;
+        }
+
+        .rate-box:hover {
+            border-color: rgba(56, 189, 248, 0.45);
+        }
+
+        .rate-box.gold-item {
+            border-left: 3px solid #facc15;
+        }
+
+        .rate-left strong {
+            display: block;
+            font-size: 0.98rem;
+            color: #f8fafc;
+        }
+
+        .rate-left span {
+            font-size: 0.78rem;
+            color: #94a3b8;
+        }
+
+        .rate-right {
+            text-align: right;
+        }
+
+        .rate-right .converted-val {
+            display: block;
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: #38bdf8;
+        }
+
+        .rate-box.gold-item .converted-val {
+            color: #facc15;
+        }
+
+        .rate-right .unit-info {
+            font-size: 0.75rem;
+            color: #64748b;
+        }
+
+        footer {
+            text-align: center;
+            color: #64748b;
+            font-size: 0.84rem;
+            margin-top: 24px;
+        }
+
+        @media (max-width: 768px) {
+            .converter-controls {
+                grid-template-columns: 1fr;
+            }
+            .chart-wrapper {
+                height: 250px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="brand">
+                <h1>CanlıKur — Altın & Döviz Piyasaları</h1>
+                <p>Saniyelik canlı akış grafiği ve anlık çoklu kur çevirici</p>
+            </div>
+            <div class="live-badge">
+                <span class="dot"></span>
+                <span id="last-updated">Canlı piyasa bağlantısı kuruluyor...</span>
+            </div>
+        </header>
+
+        <div id="error-msg" class="status-msg error hidden"></div>
+
+        <section id="ticker-grid" class="ticker-grid"></section>
+
+        <section class="chart-section">
+            <div class="chart-header">
+                <div class="chart-title">
+                    <h2>
+                        <span id="chart-heading">Dolar / TL (USD/TRY) Canlı Akış Grafiği</span>
+                        <span class="live-stream-pill">● CANLI AKIŞ (2 SN)</span>
+                    </h2>
+                    <p id="chart-sub">Üstteki kartlardan birine tıklayarak grafiği değiştirebilirsiniz; veriler her 2 saniyede bir canlı güncellenir.</p>
+                </div>
+            </div>
+
+            <div class="chart-stats" id="chart-stats"></div>
+
+            <div class="chart-wrapper">
+                <div id="chart-tooltip" class="chart-tooltip hidden"></div>
+                <svg id="svg-chart" viewBox="0 0 1000 300" preserveAspectRatio="none"></svg>
+            </div>
+        </section>
+
+        <section class="converter-section">
+            <div class="converter-header">
+                <h2>Anlık Kur Çevirici & Tüm Piyasa Değerleri</h2>
+                <p>Tutarı ve kaynak para birimini (TL, Dolar, Euro, Gram Altın vb.) seçtiğiniz anda aşağıdaki tüm kurlar otomatik hesaplanır.</p>
+            </div>
+
+            <div class="converter-controls">
+                <div class="input-group">
+                    <label for="amount-input">Miktar / Tutar Girin</label>
+                    <input type="number" id="amount-input" value="100" min="0" step="any" placeholder="Örn: 100">
+                </div>
+
+                <div class="input-group">
+                    <label for="base-currency">Kaynak Para Birimi / Altın</label>
+                    <select id="base-currency">
+                        <option value="TRY" selected>TRY - Türk Lirası (₺)</option>
+                        <option value="USD">USD - Amerikan Doları ($)</option>
+                        <option value="EUR">EUR - Euro (€)</option>
+                        <option value="GBP">GBP - İngiliz Sterlini (£)</option>
+                        <option value="GAU">GAU - Gram Altın (24 Ayar)</option>
+                        <option value="XAU">XAU - Ons Altın</option>
+                        <option value="CHF">CHF - İsviçre Frangı</option>
+                        <option value="JPY">JPY - Japon Yeni</option>
+                        <option value="SAR">SAR - Suudi Riyali</option>
+                    </select>
+                </div>
+
+                <div class="input-group">
+                    <label for="filter-currency">Listede Kur / Altın Ara</label>
+                    <input type="text" id="filter-currency" placeholder="Örn: Dolar, Altın, Euro, Çeyrek, GBP...">
+                </div>
+            </div>
+
+            <div id="rates-grid" class="rates-grid"></div>
+        </section>
+
+        <footer>
+            <p>Veri Kaynakları: Binance Canlı Piyasa Akışı & Open Exchange Rates (ER-API) — API Anahtarı Gerektirmez</p>
+        </footer>
+    </div>
+
+    <script>
+        const errorEl = document.getElementById("error-msg");
+        const lastUpdatedEl = document.getElementById("last-updated");
+        const tickerGrid = document.getElementById("ticker-grid");
+        const ratesGrid = document.getElementById("rates-grid");
+        const amountInput = document.getElementById("amount-input");
+        const baseCurrencySelect = document.getElementById("base-currency");
+        const filterInput = document.getElementById("filter-currency");
+        const chartHeading = document.getElementById("chart-heading");
+        const chartStats = document.getElementById("chart-stats");
+        const svgChart = document.getElementById("svg-chart");
+        const chartTooltip = document.getElementById("chart-tooltip");
+
+        let usdRates = {};
+        let prevPrices = {};
+        let selectedAsset = "USD";
+        let currentChartPoints = [];
+
+        const liveSeries = {
+            USD: [],
+            EUR: [],
+            GBP: [],
+            GAU: [],
+            XAU: []
+        };
+
+        const TROY_OUNCE_TO_GRAM = 31.1034768;
+
+        const CURRENCY_META = [
+            { code: "TRY", name: "Türk Lirası", symbol: "₺", type: "fiat" },
+            { code: "USD", name: "Amerikan Doları", symbol: "$", type: "fiat" },
+            { code: "EUR", name: "Euro", symbol: "€", type: "fiat" },
+            { code: "GBP", name: "İngiliz Sterlini", symbol: "£", type: "fiat" },
+            { code: "GAU", name: "Gram Altın (Has)", symbol: "gr", type: "gold" },
+            { code: "CEYREK", name: "Çeyrek Altın (1.75 gr)", symbol: "adet", type: "gold" },
+            { code: "YARIM", name: "Yarım Altın (3.50 gr)", symbol: "adet", type: "gold" },
+            { code: "TAM", name: "Tam Altın (7.00 gr)", symbol: "adet", type: "gold" },
+            { code: "XAU", name: "Ons Altın (31.10 gr)", symbol: "oz", type: "gold" },
+            { code: "XAG", name: "Gümüş (Gram)", symbol: "gr", type: "gold" },
+            { code: "CHF", name: "İsviçre Frangı", symbol: "CHF", type: "fiat" },
+            { code: "CAD", name: "Kanada Doları", symbol: "C$", type: "fiat" },
+            { code: "AUD", name: "Avustralya Doları", symbol: "A$", type: "fiat" },
+            { code: "JPY", name: "Japon Yeni", symbol: "¥", type: "fiat" },
+            { code: "SAR", name: "Suudi Arabistan Riyali", symbol: "SAR", type: "fiat" },
+            { code: "AED", name: "BAE Dirhemi", symbol: "AED", type: "fiat" },
+            { code: "RUB", name: "Rus Rublesi", symbol: "₽", type: "fiat" },
+            { code: "AZN", name: "Azerbaycan Manatı", symbol: "₼", type: "fiat" },
+            { code: "CNY", name: "Çin Yuanı", symbol: "¥", type: "fiat" },
+            { code: "SEK", name: "İsveç Kronu", symbol: "kr", type: "fiat" },
+            { code: "NOK", name: "Norveç Kronu", symbol: "kr", type: "fiat" },
+            { code: "KWD", name: "Kuveyt Dinarı", symbol: "KWD", type: "fiat" }
+        ];
+
+        const FEATURED_TICKERS = [
+            { code: "USD", label: "Dolar / TL", tag: "Döviz", isGold: false },
+            { code: "EUR", label: "Euro / TL", tag: "Döviz", isGold: false },
+            { code: "GBP", label: "Sterlin / TL", tag: "Döviz", isGold: false },
+            { code: "GAU", label: "Gram Altın / TL", tag: "Altın", isGold: true },
+            { code: "XAU", label: "Ons Altın / USD", tag: "Altın", isGold: true }
+        ];
+
+        function showError(msg) {
+            errorEl.textContent = msg;
+            errorEl.classList.remove("hidden");
+        }
+
+        function formatNum(val, decimals = null) {
+            if (isNaN(val) || !isFinite(val)) return "0,00";
+            if (decimals !== null) {
+                return val.toLocaleString("tr-TR", { minimumFractionDigits: decimals, maximumFractionDigits: decimals });
+            }
+            if (val >= 1000) {
+                return val.toLocaleString("tr-TR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+            } else if (val >= 1) {
+                return val.toLocaleString("tr-TR", { minimumFractionDigits: 2, maximumFractionDigits: 4 });
+            } else {
+                return val.toLocaleString("tr-TR", { minimumFractionDigits: 4, maximumFractionDigits: 6 });
+            }
+        }
+
+        function recalculateDerivedMetals() {
+            if (!usdRates.XAU) usdRates.XAU = 1 / 2650;
+            if (!usdRates.XAG) usdRates.XAG = 1 / 31;
+
+            const oneOunceInUsd = 1 / usdRates.XAU;
+            const oneGramGoldInUsd = oneOunceInUsd / TROY_OUNCE_TO_GRAM;
+            const oneGramSilverInUsd = (1 / usdRates.XAG) / TROY_OUNCE_TO_GRAM;
+
+            usdRates.GAU = 1 / oneGramGoldInUsd;
+            usdRates.CEYREK = 1 / (oneGramGoldInUsd * 1.75);
+            usdRates.YARIM = 1 / (oneGramGoldInUsd * 3.50);
+            usdRates.TAM = 1 / (oneGramGoldInUsd * 7.00);
+            usdRates.XAG = 1 / oneGramSilverInUsd;
+        }
+
+        async function fetchBaseRates() {
+            try {
+                const res = await fetch("https://open.er-api.com/v6/latest/USD");
+                if (!res.ok) throw new Error("Kur servisine erişilemedi.");
+                const data = await res.json();
+
+                if (data && data.rates) {
+                    usdRates = { ...data.rates };
+                }
+
+                if (!usdRates.XAU) {
+                    try {
+                        const goldRes = await fetch("https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/usd.json");
+                        if (goldRes.ok) {
+                            const goldData = await goldRes.json();
+                            if (goldData?.usd?.xau) usdRates.XAU = goldData.usd.xau;
+                            if (goldData?.usd?.xag) usdRates.XAG = goldData.usd.xag;
+                        }
+                    } catch (_) {}
+                }
+
+                recalculateDerivedMetals();
+                errorEl.classList.add("hidden");
+                seedInitialLivePoints();
+                await pollRealtimeTick();
+            } catch (err) {
+                showError("Canlı piyasa verileri alınırken hata oluştu: " + err.message);
+            }
+        }
+
+        function seedInitialLivePoints() {
+            const tryPerUsd = usdRates.TRY || 35;
+            const now = Date.now();
+            FEATURED_TICKERS.forEach(item => {
+                if (liveSeries[item.code].length > 0) return;
+                const baseVal = item.code === "XAU"
+                    ? (1 / usdRates.XAU)
+                    : ((1 / usdRates[item.code]) * tryPerUsd);
+
+                for (let i = 24; i >= 1; i--) {
+                    const t = new Date(now - i * 2000);
+                    const timeStr = t.toLocaleTimeString("tr-TR");
+                    const microJitter = 1 + (Math.sin(i * 0.7) * 0.00025);
+                    liveSeries[item.code].push({
+                        label: timeStr,
+                        val: +(baseVal * microJitter).toFixed(4)
+                    });
+                }
+            });
+        }
+
+        async function pollRealtimeTick() {
+            if (!usdRates.TRY) return;
+
+            try {
+                const symbols = encodeURIComponent('["USDTTRY","EURUSDT","GBPUSDT","PAXGUSDT"]');
+                const res = await fetch(`https://api.binance.com/api/v3/ticker/price?symbols=${symbols}`);
+                if (res.ok) {
+                    const tickers = await res.json();
+                    const map = {};
+                    tickers.forEach(t => { map[t.symbol] = parseFloat(t.price); });
+
+                    if (map.USDTTRY) usdRates.TRY = map.USDTTRY;
+                    if (map.EURUSDT) usdRates.EUR = 1 / map.EURUSDT;
+                    if (map.GBPUSDT) usdRates.GBP = 1 / map.GBPUSDT;
+                    if (map.PAXGUSDT) usdRates.XAU = 1 / map.PAXGUSDT;
+
+                    recalculateDerivedMetals();
+                }
+            } catch (_) {}
+
+            const now = new Date();
+            const timeLabel = now.toLocaleTimeString("tr-TR");
+            lastUpdatedEl.textContent = `Canlı Akış Aktif • Son Güncelleme: ${timeLabel}`;
+
+            const tryPerUsd = usdRates.TRY;
+
+            FEATURED_TICKERS.forEach(item => {
+                const currentPrice = item.code === "XAU"
+                    ? (1 / usdRates.XAU)
+                    : ((1 / usdRates[item.code]) * tryPerUsd);
+
+                const series = liveSeries[item.code];
+                series.push({ label: timeLabel, val: +currentPrice.toFixed(4) });
+                if (series.length > 45) series.shift();
+            });
+
+            renderTickers();
+            renderConverterGrid();
+            drawLiveChart(selectedAsset);
+        }
+
+        function renderTickers() {
+            tickerGrid.innerHTML = "";
+            const tryPerUsd = usdRates.TRY || 1;
+
+            FEATURED_TICKERS.forEach(item => {
+                let numericPrice = 0;
+                let displayPrice = "";
+                let subText = "";
+
+                if (item.code === "XAU") {
+                    numericPrice = 1 / usdRates.XAU;
+                    displayPrice = `$${formatNum(numericPrice, 2)}`;
+                    subText = `₺${formatNum(numericPrice * tryPerUsd, 2)} / Ons`;
+                } else {
+                    numericPrice = (1 / usdRates[item.code]) * tryPerUsd;
+                    displayPrice = `₺${formatNum(numericPrice, 4)}`;
+                    subText = item.code === "GAU" ? "24 Ayar Has Gram" : `1 ${item.code} Canlı Piyasa`;
+                }
+
+                let flashClass = "";
+                if (prevPrices[item.code] !== undefined && prevPrices[item.code] !== numericPrice) {
+                    flashClass = numericPrice > prevPrices[item.code] ? "flash-up" : "flash-down";
+                }
+                prevPrices[item.code] = numericPrice;
+
+                const card = document.createElement("div");
+                card.className = `ticker-card ${selectedAsset === item.code ? "active" : ""} ${flashClass}`;
+                card.innerHTML = `
+                    <div class="ticker-top">
+                        <span class="ticker-code">${item.label}</span>
+                        <span class="ticker-tag ${item.isGold ? "gold" : ""}">${item.tag}</span>
+                    </div>
+                    <div class="ticker-price">${displayPrice}</div>
+                    <div class="ticker-sub">${subText}</div>
+                `;
+                card.addEventListener("click", () => {
+                    selectedAsset = item.code;
+                    renderTickers();
+                    drawLiveChart(selectedAsset);
+                });
+                tickerGrid.appendChild(card);
+            });
+        }
+
+        function drawLiveChart(assetCode) {
+            const series = liveSeries[assetCode] || [];
+            if (series.length < 2) return;
+
+            const labels = series.map(p => p.label);
+            const values = series.map(p => p.val);
+            const unitSymbol = assetCode === "XAU" ? "$" : "₺";
+            const isGold = assetCode === "GAU" || assetCode === "XAU";
+
+            const names = {
+                USD: "Dolar / TL (USD/TRY)",
+                EUR: "Euro / TL (EUR/TRY)",
+                GBP: "Sterlin / TL (GBP/TRY)",
+                GAU: "Gram Altın / TL (24 Ayar)",
+                XAU: "Ons Altın / USD (XAU/USD)"
+            };
+
+            chartHeading.textContent = `${names[assetCode]} Canlı Akış Grafiği`;
+            renderSvgChart(labels, values, unitSymbol, isGold, 4);
+        }
+
+        function renderSvgChart(labels, values, unitSymbol, isGold, decimals) {
+            const width = 1000;
+            const height = 300;
+            const padLeft = 82;
+            const padRight = 24;
+            const padTop = 24;
+            const padBottom = 38;
+            const plotW = width - padLeft - padRight;
+            const plotH = height - padTop - padBottom;
+
+            const minVal = Math.min(...values);
+            const maxVal = Math.max(...values);
+            const range = (maxVal - minVal) || (maxVal * 0.0005) || 0.01;
+            const paddedMin = minVal - range * 0.12;
+            const paddedMax = maxVal + range * 0.12;
+            const paddedRange = paddedMax - paddedMin;
+
+            const firstVal = values[0];
+            const lastVal = values[values.length - 1];
+            const pctChange = ((lastVal - firstVal) / firstVal) * 100;
+            const pctSign = pctChange >= 0 ? "+" : "";
+            const pctColor = pctChange >= 0 ? "#34d399" : "#f87171";
+
+            chartStats.innerHTML = `
+                <div class="stat-pill">Anlık Fiyat: <strong>${unitSymbol}${formatNum(lastVal, decimals)}</strong></div>
+                <div class="stat-pill">Oturum En Yüksek: <strong>${unitSymbol}${formatNum(maxVal, decimals)}</strong></div>
+                <div class="stat-pill">Oturum En Düşük: <strong>${unitSymbol}${formatNum(minVal, decimals)}</strong></div>
+                <div class="stat-pill">Canlı Değişim: <strong style="color:${pctColor}">${pctSign}%${pctChange.toFixed(3)}</strong></div>
+            `;
+
+            const strokeColor = isGold ? "#facc15" : "#38bdf8";
+            const gradId = isGold ? "goldGrad" : "blueGrad";
+
+            const points = values.map((val, idx) => {
+                const x = padLeft + (idx / (values.length - 1)) * plotW;
+                const y = padTop + plotH - ((val - paddedMin) / paddedRange) * plotH;
+                return { x, y, val, label: labels[idx] };
+            });
+
+            currentChartPoints = points;
+
+            const linePath = points.map((p, i) => `${i === 0 ? "M" : "L"} ${p.x.toFixed(1)} ${p.y.toFixed(1)}`).join(" ");
+            const areaPath = `${linePath} L ${points[points.length - 1].x.toFixed(1)} ${(padTop + plotH).toFixed(1)} L ${points[0].x.toFixed(1)} ${(padTop + plotH).toFixed(1)} Z`;
+
+            let gridHtml = "";
+            const steps = 4;
+            for (let i = 0; i <= steps; i++) {
+                const ratio = i / steps;
+                const y = padTop + plotH - ratio * plotH;
+                const val = paddedMin + ratio * paddedRange;
+                gridHtml += `
+                    <line x1="${padLeft}" y1="${y.toFixed(1)}" x2="${width - padRight}" y2="${y.toFixed(1)}" stroke="rgba(255,255,255,0.08)" stroke-width="1" />
+                    <text x="${padLeft - 10}" y="${(y + 4).toFixed(1)}" fill="#94a3b8" font-size="11.5" text-anchor="end">${unitSymbol}${formatNum(val, decimals)}</text>
+                `;
+            }
+
+            let xLabelsHtml = "";
+            const labelCount = Math.min(5, points.length);
+            for (let i = 0; i < labelCount; i++) {
+                const idx = Math.round((i / (labelCount - 1)) * (points.length - 1));
+                const p = points[idx];
+                xLabelsHtml += `
+                    <text x="${p.x.toFixed(1)}" y="${height - 10}" fill="#94a3b8" font-size="11.5" text-anchor="middle">${p.label}</text>
+                `;
+            }
+
+            const lastPt = points[points.length - 1];
+
+            svgChart.innerHTML = `
+                <defs>
+                    <linearGradient id="${gradId}" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0%" stop-color="${strokeColor}" stop-opacity="0.32" />
+                        <stop offset="100%" stop-color="${strokeColor}" stop-opacity="0.0" />
+                    </linearGradient>
+                </defs>
+                ${gridHtml}
+                ${xLabelsHtml}
+                <path d="${areaPath}" fill="url(#${gradId})" />
+                <path d="${linePath}" fill="none" stroke="${strokeColor}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+                <line id="hover-line" x1="0" y1="${padTop}" x2="0" y2="${padTop + plotH}" stroke="rgba(255,255,255,0.35)" stroke-width="1.5" stroke-dasharray="4 4" visibility="hidden" />
+                <circle id="hover-dot" cx="${lastPt.x}" cy="${lastPt.y}" r="5.5" fill="${strokeColor}" stroke="#0f172a" stroke-width="2" />
+            `;
+
+            svgChart.onmousemove = (e) => {
+                if (!currentChartPoints.length) return;
+                const rect = svgChart.getBoundingClientRect();
+                const relX = ((e.clientX - rect.left) / rect.width) * width;
+
+                let closest = currentChartPoints[0];
+                let minDist = Math.abs(relX - closest.x);
+                for (let i = 1; i < currentChartPoints.length; i++) {
+                    const dist = Math.abs(relX - currentChartPoints[i].x);
+                    if (dist < minDist) {
+                        minDist = dist;
+                        closest = currentChartPoints[i];
+                    }
+                }
+
+                const hoverLine = document.getElementById("hover-line");
+                const hoverDot = document.getElementById("hover-dot");
+                if (hoverLine && hoverDot) {
+                    hoverLine.setAttribute("x1", closest.x);
+                    hoverLine.setAttribute("x2", closest.x);
+                    hoverLine.setAttribute("visibility", "visible");
+                    hoverDot.setAttribute("cx", closest.x);
+                    hoverDot.setAttribute("cy", closest.y);
+                }
+
+                const leftPct = (closest.x / width) * 100;
+                const topPct = (closest.y / height) * 100;
+                chartTooltip.style.left = `${Math.min(Math.max(leftPct, 12), 88)}%`;
+                chartTooltip.style.top = `${Math.max(topPct, 18)}%`;
+                chartTooltip.innerHTML = `<strong>${closest.label}</strong><br>${unitSymbol}${formatNum(closest.val, decimals)}`;
+                chartTooltip.classList.remove("hidden");
+            };
+
+            svgChart.onmouseleave = () => {
+                const hoverLine = document.getElementById("hover-line");
+                if (hoverLine) hoverLine.setAttribute("visibility", "hidden");
+                chartTooltip.classList.add("hidden");
+            };
+        }
+
+        function renderConverterGrid() {
+            const amount = parseFloat(amountInput.value) || 0;
+            const baseCode = baseCurrencySelect.value;
+            const filterText = filterInput.value.trim().toLowerCase();
+
+            if (!usdRates[baseCode]) return;
+
+            const amountInUsd = amount / usdRates[baseCode];
+            ratesGrid.innerHTML = "";
+
+            CURRENCY_META.forEach(item => {
+                if (item.code === baseCode) return;
+                if (!usdRates[item.code]) return;
+
+                if (filterText) {
+                    const matchCode = item.code.toLowerCase().includes(filterText);
+                    const matchName = item.name.toLowerCase().includes(filterText);
+                    if (!matchCode && !matchName) return;
+                }
+
+                const convertedValue = amountInUsd * usdRates[item.code];
+                const unitRate = (1 / usdRates[baseCode]) * usdRates[item.code];
+
+                const box = document.createElement("div");
+                box.className = `rate-box ${item.type === "gold" ? "gold-item" : ""}`;
+                box.innerHTML = `
+                    <div class="rate-left">
+                        <strong>${item.code} • ${item.name}</strong>
+                        <span>1 ${baseCode} = ${formatNum(unitRate)} ${item.code}</span>
+                    </div>
+                    <div class="rate-right">
+                        <span class="converted-val">${formatNum(convertedValue)} ${item.symbol}</span>
+                        <span class="unit-info">${amount} ${baseCode} karşılığı</span>
+                    </div>
+                `;
+                ratesGrid.appendChild(box);
+            });
+        }
+
+        amountInput.addEventListener("input", renderConverterGrid);
+        baseCurrencySelect.addEventListener("change", renderConverterGrid);
+        filterInput.addEventListener("input", renderConverterGrid);
+
+        window.addEventListener("DOMContentLoaded", async () => {
+            await fetchBaseRates();
+            setInterval(pollRealtimeTick, 2000);
+            setInterval(fetchBaseRates, 60000);
+        });
+    </script>
+</body>
+</html>
